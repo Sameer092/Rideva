@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import colors from '@colors';
 import * as AuthActions from '@store/Auth/actions';
-import { onAuthStateChange } from '@store/Auth/api';
+import { onAuthStateChange, isRecoveringPassword } from '@store/Auth/api';
 import AuthStack from '@stacks/AuthStack';
 import PassengerStack from '@stacks/PassengerStack';
 import DriverStack from '@stacks/DriverStack';
@@ -33,7 +33,7 @@ function Main({ user, ready, setUser, loadCurrentUser, getSession }) {
     })();
 
     const { data } = onAuthStateChange((event, session) => {
-      if (!mounted) return;
+      if (!mounted || isRecoveringPassword()) return;
       if (event === 'SIGNED_OUT') setUser(null);
       else if (session) setTimeout(() => mounted && loadCurrentUser(), 0);
     });

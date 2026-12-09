@@ -11,13 +11,14 @@ import { Bold, Regular, SemiBold } from '@fonts';
 import { wp, hp } from '@utils/utilities';
 import { Button, TextField, Header } from '@components/common';
 import { VEHICLE_CLASSES } from '@config/constant';
+import { emailRule, newPasswordRule, PASSWORD_MIN } from '@utils/validation';
 import * as AuthActions from '@store/Auth/actions';
 import * as LoaderActions from '@store/Loader/actions';
 
 const schema = Yup.object().shape({
   full_name: Yup.string().min(2, 'Enter your name').required('Required'),
-  email: Yup.string().email('Enter a valid email').required('Required'),
-  password: Yup.string().min(6, 'Min 6 characters').required('Required'),
+  email: emailRule,
+  password: newPasswordRule,
 });
 
 let enhancer = connect(null, { ...AuthActions, ...LoaderActions });
@@ -88,7 +89,7 @@ function SignUp({ navigation, signUp, showHUD, hideHUD }) {
                 <TextField label="Vehicle number" placeholder="ABC-123" value={values.license_plate} onChangeText={handleChange('license_plate')} autoCapitalize="characters" icon="pricetag-outline" />
               </>
             ) : null}
-            <TextField label="Password" placeholder="At least 6 characters" value={values.password} onChangeText={handleChange('password')} password icon="lock-closed-outline" error={touched.password && errors.password} />
+            <TextField label="Password" placeholder={`At least ${PASSWORD_MIN} characters`} value={values.password} onChangeText={handleChange('password')} password icon="lock-closed-outline" error={touched.password && errors.password} />
 
             <Button label="Create account" onPress={handleSubmit} buttonStyle={styles.submit} />
 

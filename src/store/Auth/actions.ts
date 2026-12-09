@@ -6,6 +6,9 @@ import {
   getCurrentUser as getCurrentUserApi,
   forgotPassword as forgotPasswordApi,
   updateProfile as updateProfileApi,
+  verifyRecoveryCode as verifyRecoveryCodeApi,
+  setNewPassword as setNewPasswordApi,
+  cancelRecovery as cancelRecoveryApi,
 } from './api';
 
 const setUser = (user) => (dispatch) => {
@@ -22,6 +25,10 @@ const signUp = (payload) => () => signUpApi(payload);
 
 const forgotPassword = (email) => () => forgotPasswordApi(email);
 
+const verifyRecoveryCode = (email, code) => () => verifyRecoveryCodeApi(email, code);
+
+const cancelRecovery = () => () => cancelRecoveryApi();
+
 const getSession = () => () => getSessionApi();
 
 const loadCurrentUser = () => async (dispatch) => {
@@ -32,6 +39,13 @@ const loadCurrentUser = () => async (dispatch) => {
 
 const updateProfile = (userId, updates) => async (dispatch) => {
   const user = await updateProfileApi(userId, updates);
+  dispatch({ type: 'SET_USER', payload: user });
+  return user;
+};
+
+const finishPasswordReset = (password) => async (dispatch) => {
+  await setNewPasswordApi(password);
+  const user = await getCurrentUserApi();
   dispatch({ type: 'SET_USER', payload: user });
   return user;
 };
@@ -48,6 +62,9 @@ export {
   signIn,
   signUp,
   forgotPassword,
+  verifyRecoveryCode,
+  cancelRecovery,
+  finishPasswordReset,
   getSession,
   loadCurrentUser,
   updateProfile,

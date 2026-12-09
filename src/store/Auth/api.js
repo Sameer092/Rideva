@@ -2,7 +2,7 @@ import { decode } from 'base64-arraybuffer';
 import { supabase } from '@library/supabase';
 
 export async function signIn({ email, password }) {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
   return data;
 }
@@ -10,13 +10,13 @@ export async function signIn({ email, password }) {
 export async function signUp(payload) {
   const { email, password, full_name, phone, role, vehicle_class, vehicle_make, license_plate } = payload;
   const { data, error } = await supabase.auth.signUp({
-    email,
+    email: email.trim(),
     password,
     options: {
       data: {
         full_name,
         phone: phone || null,
-        role,
+        role: role === 'driver' ? 'driver' : 'passenger',
         vehicle_class: role === 'driver' ? vehicle_class : null,
         vehicle_make: role === 'driver' ? vehicle_make || null : null,
         license_plate: role === 'driver' ? license_plate || null : null,
@@ -51,11 +51,36 @@ export async function getCurrentUser() {
   return null;
 }
 
+let recovering = false;
+
+export function isRecoveringPassword() {
+  return recovering;
+}
+
 export async function forgotPassword(email) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: 'rideva://reset-password',
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
   if (error) throw error;
+}
+
+export async function verifyRecoveryCode(email, code) {
+  recovering = true;
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+  if (error) {
+    recovering = false;
+    throw error;
+  }
+}
+
+export async function setNewPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+  recovering = false;
+}
+
+export async function cancelRecovery() {
+  if (!recovering) return;
+  recovering = false;
+  await supabase.auth.signOut();
 }
 
 export async function updateProfile(userId, updates) {

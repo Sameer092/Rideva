@@ -9,12 +9,13 @@ import colors from '@colors';
 import { Bold, Regular, SemiBold } from '@fonts';
 import { wp, hp } from '@utils/utilities';
 import { Button, TextField } from '@components/common';
+import { emailRule } from '@utils/validation';
 import * as AuthActions from '@store/Auth/actions';
 import * as LoaderActions from '@store/Loader/actions';
 
 const schema = Yup.object().shape({
-  email: Yup.string().email('Enter a valid email').required('Required'),
-  password: Yup.string().min(6, 'Min 6 characters').required('Required'),
+  email: emailRule,
+  password: Yup.string().required('Required'),
 });
 
 let enhancer = connect(null, { ...AuthActions, ...LoaderActions });
