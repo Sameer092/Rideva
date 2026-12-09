@@ -19,6 +19,7 @@ interface PushBody {
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!isServiceCall(req)) return json({ error: "Forbidden" }, 403);
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -26,8 +27,15 @@ Deno.serve(async (req: Request) => {
     { auth: { persistSession: false } },
   );
 
-  const body = (await req.json()) as PushBody;
-  if (!body.user_id) return json({ error: "user_id required" }, 400);
+  let body: PushBody;
+  try {
+    body = (await req.json()) as PushBody;
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+  if (!body.user_id || typeof body.title !== "string" || typeof body.body !== "string") {
+    return json({ error: "user_id, title and body required" }, 400);
+  }
 
   const { data: profile } = await admin
     .from("profiles")
@@ -40,8 +48,8 @@ Deno.serve(async (req: Request) => {
   const message = {
     to: profile.push_token,
     sound: "default",
-    title: body.title,
-    body: body.body,
+    title: body.title.slice(0, 120),
+    body: body.body.slice(0, 500),
     data: body.data ?? {},
     priority: "high",
     channelId: "rides",
@@ -59,6 +67,19 @@ Deno.serve(async (req: Request) => {
   const result = await res.json();
   return json({ delivered: res.ok, expo: result }, res.ok ? 200 : 502);
 });
+
+// These functions run with the service role and are deployed with
+// verify_jwt = false, so without this check anyone on the internet could call
+// them. Only a caller that presents the service role key is let through.
+function isServiceCall(req: Request): boolean {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!key || token.length !== key.length) return false;
+  let diff = 0;
+  for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0;
+}
 
 function json(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {

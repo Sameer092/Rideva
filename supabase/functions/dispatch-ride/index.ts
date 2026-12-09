@@ -15,6 +15,10 @@
 // by the client on a timer, by a pg_cron job, or chained via the Realtime
 // hook. It is idempotent per wave and never double-books a driver because
 // `ride_offers_one_pending_per_driver` + `accept_ride_offer` enforce atomicity.
+//
+// NOTE: this is the pre-bidding auto-dispatch path. The app now uses fare
+// bidding (submit_bid / accept_bid) and does not call this function. It is kept
+// for reference and only answers callers that present the service role key.
 // =============================================================================
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -33,6 +37,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
   }
+  if (!isServiceCall(req)) return json({ error: "Forbidden" }, 403);
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -158,6 +163,19 @@ async function notify(admin: ReturnType<typeof createClient>, userId: string, p:
       body: { user_id: userId, title: p.title, body: p.body, data: p.data },
     });
   } catch (_) { /* best-effort */ }
+}
+
+// These functions run with the service role and are deployed with
+// verify_jwt = false, so without this check anyone on the internet could call
+// them. Only a caller that presents the service role key is let through.
+function isServiceCall(req: Request): boolean {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!key || token.length !== key.length) return false;
+  let diff = 0;
+  for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0;
 }
 
 function json(payload: unknown, status = 200): Response {
