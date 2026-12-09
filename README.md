@@ -10,6 +10,36 @@
 
 ---
 
+## 📱 Screens
+
+<p align="center">
+  <img src="docs/screens/01-login.png" width="24%" alt="Sign in" />
+  <img src="docs/screens/02-home.png" width="24%" alt="Book a ride" />
+  <img src="docs/screens/03-location-picker.png" width="24%" alt="Pick a destination" />
+  <img src="docs/screens/04-driver-offers.png" width="24%" alt="Driver offers" />
+</p>
+<p align="center"><sub>Sign in · Book a ride · Pick a destination · Driver offers</sub></p>
+
+<p align="center">
+  <img src="docs/screens/05-live-tracking.png" width="24%" alt="Live tracking" />
+  <img src="docs/screens/06-ride-summary.png" width="24%" alt="Ride summary" />
+  <img src="docs/screens/07-rate.png" width="24%" alt="Rate the trip" />
+  <img src="docs/screens/08-ride-history.png" width="24%" alt="Ride history" />
+</p>
+<p align="center"><sub>Live tracking · Ride summary · Rate the trip · Ride history</sub></p>
+
+<p align="center">
+  <img src="docs/screens/09-driver-requests.png" width="24%" alt="Driver: requests" />
+  <img src="docs/screens/10-active-trip.png" width="24%" alt="Driver: active trip" />
+  <img src="docs/screens/11-earnings.png" width="24%" alt="Driver: earnings" />
+  <img src="docs/screens/12-admin.png" width="24%" alt="Admin dashboard" />
+</p>
+<p align="center"><sub>Driver: requests · Driver: active trip · Driver: earnings · Admin dashboard</sub></p>
+
+<p align="center"><sub>These are previews drawn from the app's own layout and colours with demo data. They are not captures of a real device or of real users.</sub></p>
+
+---
+
 ## ✨ Features
 
 | Area | Highlights |
