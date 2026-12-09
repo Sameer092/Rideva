@@ -9,7 +9,7 @@ const persistConfig = {
   transforms: [immutableTransform()],
   key: 'root',
   storage: AsyncStorage,
-  blacklist: ['Loader', 'Ride', 'Driver'],
+  blacklist: ['Loader', 'Ride', 'Driver', 'Common'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
