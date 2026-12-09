@@ -9,7 +9,7 @@ import { wp, hp, currency, formatDistance, formatEta, ratingText } from '@utils/
 import { Button, NameAvatar } from '@components/common';
 import RideMap from '@components/map/RideMap';
 import { RIDE_STATUS_COPY } from '@config/constant';
-import { getDriverInfo, getDriverLocation, getRide } from '@store/Ride/api';
+import { getCounterparty, getDriverLocation, getRide } from '@store/Ride/api';
 import { toLatLng } from '@library/location';
 import * as RideActions from '@store/Ride/actions';
 import * as CommonActions from '@store/Common/actions';
@@ -50,7 +50,7 @@ function RideTracking({ navigation, user, activeRide, bids, loadActiveRide, load
 
   useEffect(() => {
     if (activeRide && activeRide.driver_id && !driver) {
-      getDriverInfo(activeRide.driver_id).then(setDriver);
+      getCounterparty(activeRide.id, activeRide.driver_id).then(setDriver).catch(() => {});
     }
   }, [activeRide && activeRide.driver_id]);
 
@@ -150,17 +150,17 @@ function RideTracking({ navigation, user, activeRide, bids, loadActiveRide, load
             <Text style={styles.subtitle}>{copy.subtitle}</Text>
             {activeRide.fare_final != null ? <Text style={styles.agreed}>Agreed fare {currency(activeRide.fare_final)}</Text> : null}
 
-            {driver && driver.profile ? (
+            {driver ? (
               <View style={styles.driverRow}>
-                <NameAvatar name={driver.profile.full_name} uri={driver.profile.avatar_url} size={wp(13)} />
+                <NameAvatar name={driver.full_name} uri={driver.avatar_url} size={wp(13)} />
                 <View style={styles.flex}>
-                  <Text style={styles.bidName}>{driver.profile.full_name}</Text>
-                  <Text style={styles.bidMeta}>{driver.profile.rating_count > 0 ? `★ ${ratingText(driver.profile.rating_avg)}` : 'New'}</Text>
-                  {driver.driver ? <Text style={styles.bidVehicle}>{[driver.driver.vehicle_color, driver.driver.vehicle_make, driver.driver.vehicle_model].filter(Boolean).join(' ')}</Text> : null}
+                  <Text style={styles.bidName}>{driver.full_name}</Text>
+                  <Text style={styles.bidMeta}>{driver.rating_count > 0 ? `★ ${ratingText(driver.rating_avg, driver.rating_count)}` : 'New'}</Text>
+                  <Text style={styles.bidVehicle}>{[driver.vehicle_color, driver.vehicle_make, driver.vehicle_model].filter(Boolean).join(' ')}</Text>
                 </View>
-                {driver.driver && driver.driver.license_plate ? (
+                {driver.license_plate ? (
                   <View style={styles.plate}>
-                    <Text style={styles.plateText}>{driver.driver.license_plate}</Text>
+                    <Text style={styles.plateText}>{driver.license_plate}</Text>
                   </View>
                 ) : null}
               </View>

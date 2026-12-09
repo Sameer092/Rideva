@@ -83,12 +83,19 @@ export async function getRide(rideId) {
   return data;
 }
 
-export async function getDriverInfo(driverId) {
+const COUNTERPARTY_PROFILE = 'full_name, avatar_url, rating_avg, rating_count, phone';
+const COUNTERPARTY_VEHICLE = 'vehicle_class, vehicle_make, vehicle_model, vehicle_color, license_plate';
+
+export async function getCounterparty(rideId, userId) {
+  const { data, error } = await supabase.rpc('ride_counterparty', { p_ride: rideId });
+  if (!error) return (data && data[0]) || null;
+  if (error.code !== 'PGRST202' && error.code !== '42883') throw error;
+
   const [{ data: profile }, { data: driver }] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', driverId).maybeSingle(),
-    supabase.from('drivers').select('*').eq('id', driverId).maybeSingle(),
+    supabase.from('profiles').select(COUNTERPARTY_PROFILE).eq('id', userId).maybeSingle(),
+    supabase.from('drivers').select(COUNTERPARTY_VEHICLE).eq('id', userId).maybeSingle(),
   ]);
-  return { profile, driver };
+  return profile ? { ...(driver || {}), ...profile } : null;
 }
 
 export async function getDriverLocation(rideId) {
