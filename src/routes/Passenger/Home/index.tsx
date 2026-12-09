@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, Animated, PanResponder } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { connect } from 'react-redux';
@@ -33,13 +33,33 @@ let connectState = (state) => ({
 
 let enhancer = connect(connectState, { ...CommonActions, ...RideActions });
 
-function Home({ navigation, user, pickup, dropoff, nearby, activeRide, setPickup, loadNearby, estimateFare, createRide, loadActiveRide, setActiveRide }) {
+function Home({ navigation, user, pickup, dropoff, nearby, activeRide, setPickup, setDropoff, loadNearby, estimateFare, createRide, loadActiveRide, setActiveRide }) {
   const mapRef = useRef(null);
   const insets = useSafeAreaInsets();
   const [vehicleClass, setVehicleClass] = useState('economy');
   const [fares, setFares] = useState({});
   const [offer, setOffer] = useState(null);
   const [busy, setBusy] = useState(false);
+  const translateY = useRef(new Animated.Value(0)).current;
+
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => {
+        if (g.dy > 0) translateY.setValue(g.dy);
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 90) {
+          Animated.timing(translateY, { toValue: hp(60), duration: 180, useNativeDriver: true }).start(() => {
+            translateY.setValue(0);
+            setDropoff(null);
+          });
+        } else {
+          Animated.spring(translateY, { toValue: 0, bounciness: 4, useNativeDriver: true }).start();
+        }
+      },
+    }),
+  ).current;
 
   useEffect(() => {
     (async () => {
@@ -138,9 +158,11 @@ function Home({ navigation, user, pickup, dropoff, nearby, activeRide, setPickup
         </TouchableOpacity>
       </View>
 
-      <View style={styles.panel}>
-        <View style={styles.grabber} />
-        <Text style={styles.panelTitle}>{dropoff ? 'Confirm your ride' : 'Where to?'}</Text>
+      <Animated.View style={[styles.panel, { transform: [{ translateY }] }]}>
+        <View style={styles.dragZone} {...pan.panHandlers}>
+          <View style={styles.grabber} />
+          <Text style={styles.panelTitle}>{dropoff ? 'Confirm your ride' : 'Where to?'}</Text>
+        </View>
 
         <View style={styles.stepper}>
           <TouchableOpacity style={styles.locRow} onPress={() => navigation.navigate('LocationPicker', { field: 'pickup' })}>
@@ -203,7 +225,7 @@ function Home({ navigation, user, pickup, dropoff, nearby, activeRide, setPickup
             </TouchableOpacity>
           </View>
         )}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -272,6 +294,9 @@ const styles = StyleSheet.create({
     paddingTop: hp(1),
     maxHeight: hp(66)
   },
+  dragZone: {
+    paddingBottom: hp(1.5)
+  },
   grabber: {
     alignSelf: 'center',
     width: wp(11),
@@ -283,8 +308,7 @@ const styles = StyleSheet.create({
   panelTitle: {
     fontWeight: Bold,
     fontSize: wp(5.6),
-    color: colors.txtDark,
-    marginBottom: hp(1.5)
+    color: colors.txtDark
   },
   stepper: {
     backgroundColor: colors.elevated,
