@@ -62,10 +62,6 @@
           "photosPermission": "Rideva needs access to your photos so you can set a profile picture."
         }
       ]
-    ],
-    "extra": {
-      "supabaseUrl": "https://YOUR_PROJECT.supabase.co",
-      "supabaseAnonKey": "YOUR_ANON_KEY"
-    }
+    ]
   }
 }

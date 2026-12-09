@@ -44,7 +44,7 @@ allowed_mime_types = ["image/png", "image/jpeg", "application/pdf"]
 [auth]
 enabled = true
 site_url = "rideva://"
-additional_redirect_urls = ["rideva://auth/callback", "exp://"]
+additional_redirect_urls = ["rideva://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
@@ -53,23 +53,14 @@ enable_signup = true
 enable_signup = true
 enable_confirmations = false   # set true in production
 
-[auth.external.google]
-enabled = true
-client_id = "env(GOOGLE_OAUTH_CLIENT_ID)"
-secret = "env(GOOGLE_OAUTH_SECRET)"
-redirect_uri = "rideva://auth/callback"
-
-[auth.external.apple]
-enabled = true
-client_id = "env(APPLE_OAUTH_CLIENT_ID)"
-secret = "env(APPLE_OAUTH_SECRET)"
+# No OAuth providers: the app signs in with email + password only.
 
 [edge_runtime]
 enabled = true
 policy = "per_worker"
 
 [functions.dispatch-ride]
-verify_jwt = false   # invoked server-to-server with service role
+verify_jwt = false   # service role only: the function checks the key itself
 
 [functions.send-push]
-verify_jwt = false
+verify_jwt = false   # service role only: the function checks the key itself
