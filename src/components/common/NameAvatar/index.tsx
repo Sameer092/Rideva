@@ -3,10 +3,12 @@ import { View, Text, Image, StyleSheet } from 'react-native';
 import colors from '@colors';
 import { Bold } from '@fonts';
 import { getInitials } from '@utils/utilities';
+import { safeImageUri } from '@utils/validation';
 
 function NameAvatar({ name, uri, size = 48 }) {
-  if (uri) {
-    return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  const safeUri = safeImageUri(uri);
+  if (safeUri) {
+    return <Image source={{ uri: safeUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
   }
   return (
     <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>

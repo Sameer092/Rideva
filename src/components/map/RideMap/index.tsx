@@ -1,6 +1,8 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState, useEffect, useMemo } from 'react';
+import { Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { VEHICLE_CLASSES, DEFAULT_REGION } from '@config/constant';
+import { DEFAULT_REGION } from '@config/constant';
+import { isExternalHttpsUrl } from '@utils/validation';
 
 const VEHICLE_EMOJI = {
   motorcycle: '🏍️',
@@ -51,6 +53,13 @@ const RideMap = forwardRef(function RideMap({ center, pickup, dropoff, driver, v
     } catch (err) {}
   };
 
+  const onNavigate = (req) => {
+    const url = (req && req.url) || '';
+    if (url.startsWith('about:') || req.isTopFrame === false) return true;
+    if (isExternalHttpsUrl(url)) Linking.openURL(url).catch(() => {});
+    return false;
+  };
+
   return (
     <WebView
       ref={webRef}
@@ -58,6 +67,8 @@ const RideMap = forwardRef(function RideMap({ center, pickup, dropoff, driver, v
       source={{ html }}
       style={{ flex: 1, backgroundColor: '#0B0F14' }}
       onMessage={onMessage}
+      onShouldStartLoadWithRequest={onNavigate}
+      setSupportMultipleWindows={false}
       scrollEnabled={false}
       javaScriptEnabled
       domStorageEnabled
