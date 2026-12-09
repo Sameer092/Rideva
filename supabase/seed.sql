@@ -1,9 +1,12 @@
 -- =============================================================================
--- Rideva — Seed data (local development only)
+-- Rideva — Seed data (LOCAL DEVELOPMENT ONLY)
 -- =============================================================================
 -- Creates a handful of demo accounts directly in auth.users (bypassing email
 -- confirmation) plus online drivers positioned around downtown San Francisco
 -- so the matching algorithm has candidates to work with.
+--
+-- Do NOT run this on a hosted project: the password below is public, and one
+-- of the accounts is an admin.
 --
 -- Demo credentials (all): password "Password123!"
 --   passenger@rideva.dev   — passenger
@@ -44,6 +47,10 @@ begin
     (gen_random_uuid(), v_drv2_id,  jsonb_build_object('sub', v_drv2_id::text,  'email', 'driver2@rideva.dev'),   'email', v_drv2_id::text,  now(), now(), now()),
     (gen_random_uuid(), v_admin_id, jsonb_build_object('sub', v_admin_id::text, 'email', 'admin@rideva.dev'),     'email', v_admin_id::text, now(), now(), now());
   -- (profiles + drivers rows are auto-created by the on_auth_user_created trigger)
+
+  -- Sign-up metadata can no longer create an admin (migration 0013), so the
+  -- demo admin is promoted explicitly, the same way a real one would be.
+  update public.profiles set role = 'admin' where id = v_admin_id;
 
   -- Mark drivers online, verified, and positioned downtown SF.
   update public.drivers set
